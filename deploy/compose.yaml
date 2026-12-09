@@ -1,0 +1,62 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - ${DATA_DIR}/mysql:/var/lib/mysql
+    networks: [net]
+    deploy:
+      replicas: 1
+      resources:
+        limits: { cpus: "1.0", memory: 1G }
+      placement:
+        constraints: [node.role == manager]
+
+  backend:
+    image: ${BACKEND_IMAGE}:${BACKEND_TAG}
+    environment:
+      APP_NAME: Project1-PHP
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY}
+      APP_URL: https://project1.skillshikshya.local
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ${DATA_DIR}/uploads:/var/www/html/storage/app/public
+      - ${DATA_DIR}/logs:/var/www/html/storage/logs
+    ports:
+      - "8000:80"
+    networks: [net]
+    deploy:
+      replicas: 1
+      resources:
+        limits: { cpus: "0.50", memory: 512M }
+      placement:
+        constraints: [node.role == manager]
+
+  frontend:
+    image: ${FRONTEND_IMAGE}:${FRONTEND_TAG}
+    environment:
+      BACKEND_URL: http://backend:80
+    ports:
+      - "8081:80"
+    networks: [net]
+    deploy:
+      replicas: 1
+      resources:
+        limits: { cpus: "0.25", memory: 128M }
+      placement:
+        constraints: [node.role == manager]
+
+networks:
+  net:
+    driver: overlay
