@@ -10,6 +10,8 @@ RUN composer dump-autoload --optimize --no-dev
 FROM php:8.4-apache
 
 RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
     && apt-get install -y --no-install-recommends libzip-dev unzip curl \
     && docker-php-ext-install pdo_mysql zip \
     && a2enmod rewrite \
